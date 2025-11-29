@@ -140,7 +140,7 @@ Adopt a professional, helpful, and slightly enthusiastic tone.
 `;
 
 const callGemini = async (prompt, systemInstruction = GEMINI_SYSTEM_PROMPT) => {
-    const apiKey = ""; // API Key injected at runtime
+    const apiKey = "AIzaSyBCbpmTIRVehY682Ozcpe32wv6VUEBi4ZE"; // API Key injected
     if (!apiKey) {
         console.warn("No API Key available");
         return "I'm currently in demo mode. Please provide an API key to chat fully!";
@@ -359,10 +359,19 @@ export default function Portfolio() {
   const [draftMessage, setDraftMessage] = useState('');
   const [isDrafting, setIsDrafting] = useState(false);
 
-  // Scroll Logic (Spy & ScrollToTop visibility)
+  // Scroll Progress State
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Scroll Logic (Spy & ScrollToTop visibility & Progress Bar)
   useEffect(() => {
     const handleScroll = () => {
-      // Spy logic
+      // 1. Scroll Progress Logic
+      const totalScroll = document.documentElement.scrollTop;
+      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scroll = windowHeight === 0 ? 0 : totalScroll / windowHeight;
+      setScrollProgress(scroll);
+
+      // 2. Spy logic
       const sections = ['home', 'experience', 'skills', 'testimonials', 'contact'];
       const scrollPosition = window.scrollY + 100;
       for (const section of sections) {
@@ -372,7 +381,7 @@ export default function Portfolio() {
         }
       }
 
-      // Scroll To Top Button Logic
+      // 3. Scroll To Top Button Logic
       if (window.scrollY > 300) {
         setShowScrollTop(true);
       } else {
@@ -423,6 +432,14 @@ export default function Portfolio() {
     <div className="min-h-screen text-gray-200 font-sans selection:bg-yellow-500 selection:text-black">
       <ThreeBackground />
 
+      {/* --- SCROLL PROGRESS BAR --- */}
+      <div className="fixed top-0 left-0 w-full h-1 z-[60] bg-gray-900/50">
+         <div 
+           className="h-full bg-yellow-500 origin-left transition-transform duration-100 ease-out" 
+           style={{ transform: `scaleX(${scrollProgress})` }}
+         ></div>
+      </div>
+
       {/* --- NAVBAR --- */}
       <nav className="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md bg-black/50 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -435,7 +452,7 @@ export default function Portfolio() {
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex gap-8">
+          <div className="hidden md:flex gap-8 items-center">
             {['Home', 'Experience', 'Skills', 'Testimonials', 'Contact'].map((item) => (
               <button
                 key={item}
@@ -507,10 +524,10 @@ export default function Portfolio() {
             {PORTFOLIO_DATA.personal.bio}
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
             <button 
               onClick={() => scrollToSection('contact')}
-              className="px-8 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-bold rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2"
+              className="px-8 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-bold rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2 w-full md:w-auto"
             >
               Contact Me <Send size={18} />
             </button>
@@ -518,7 +535,7 @@ export default function Portfolio() {
               href={PORTFOLIO_DATA.personal.linkedin}
               target="_blank" 
               rel="noreferrer"
-              className="px-8 py-4 bg-transparent border border-white/20 hover:border-yellow-400 hover:text-yellow-400 text-white font-medium rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2"
+              className="px-8 py-4 bg-transparent border border-white/20 hover:border-yellow-400 hover:text-yellow-400 text-white font-medium rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2 w-full md:w-auto"
             >
               LinkedIn <Linkedin size={18} />
             </a>
